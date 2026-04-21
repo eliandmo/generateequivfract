@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Generate Equivalent Fractions — Mr. Martínez</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --forest:#1B4332; --green:#2D6A4F; --mint:#52B788; --mint-lt:#D8F3DC; --mint-mid:#95D5B2;
+  --sky:#4361EE;    --sky-lt:#E0E6FF;
+  --rose:#C1121F;   --rose-lt:#FFE5E5;
+  --amber:#D4770C;  --amber-lt:#FEF0D6;
+  --gold:#F9C74F;
+  --cream:#F7F5EF;  --white:#FFFFFF;
+  --dark:#152A1E;   --muted:#6A7D71; --border:#C8DDD0;
+  --r:12px; --r-lg:18px; --r-xl:24px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--dark);overflow-x:hidden}
+
+/* ── NAV ─────────────────────────────────────────────────────── */
+.nav{position:sticky;top:0;z-index:200;background:var(--forest);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:54px;border-bottom:3px solid var(--mint)}
+.nav-brand{font-family:'Lora',serif;font-size:15px;color:var(--white);font-weight:700}
+.nav-brand em{color:var(--gold);font-style:normal}
+.nav-links{display:flex;gap:2px;flex-wrap:nowrap}
+.nl{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;
+  color:rgba(255,255,255,.5);cursor:pointer;transition:all .18s;text-decoration:none;
+  border:none;background:none;white-space:nowrap}
+.nl:hover,.nl.active{background:rgba(82,183,136,.25);color:var(--mint-mid)}
+
+/* ── HERO ─────────────────────────────────────────────────────── */
+.hero{background:var(--forest);padding:60px 28px 72px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 15% 70%,rgba(82,183,136,.18),transparent 50%),
+    radial-gradient(ellipse at 85% 25%,rgba(67,97,238,.12),transparent 50%),
+    radial-gradient(ellipse at 50% 105%,rgba(193,18,31,.10),transparent 40%)}
+/* repeating equals pattern */
+.hero::after{content:'= = = = = = = = = = = = = = = = = = = =';
+  position:absolute;top:14px;left:0;right:0;font-size:22px;letter-spacing:18px;
+  color:rgba(82,183,136,.10);font-family:'Lora',serif;overflow:hidden;pointer-events:none}
+.hero-tag{display:inline-block;background:rgba(82,183,136,.15);border:1px solid rgba(82,183,136,.35);
+  border-radius:50px;padding:5px 18px;font-size:11px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--mint-mid);margin-bottom:18px;position:relative}
+.hero h1{font-family:'Lora',serif;font-size:clamp(30px,5.5vw,64px);
+  color:var(--white);line-height:1.0;position:relative;margin-bottom:12px;font-weight:900}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{font-size:clamp(14px,2vw,17px);color:rgba(255,255,255,.48);
+  position:relative;margin-bottom:28px;max-width:560px;margin-left:auto;margin-right:auto}
+.method-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative}
+.mc{padding:8px 20px;border-radius:50px;font-size:13px;font-weight:600;border:1.5px solid}
+.mc-mul{background:rgba(67,97,238,.15);color:#8BA0FF;border-color:rgba(67,97,238,.3)}
+.mc-div{background:rgba(193,18,31,.15);color:#FF8A8A;border-color:rgba(193,18,31,.3)}
+.mc-both{background:rgba(212,119,12,.15);color:var(--gold);border-color:rgba(212,119,12,.3)}
+
+/* ── FRACTION CSS ─────────────────────────────────────────────── */
+.frac{display:inline-flex;flex-direction:column;align-items:center;
+  line-height:1.0;vertical-align:middle;margin:0 3px}
+.frac .fn{font-weight:700;text-align:center;border-bottom:2px solid currentColor;
+  padding-bottom:1px;min-width:1em}
+.frac .fd{font-weight:700;text-align:center;padding-top:1px;min-width:1em}
+.frac-sm .fn,.frac-sm .fd{font-size:.75em}
+.frac-md .fn,.frac-md .fd{font-size:.9em}
+.frac-lg .fn,.frac-lg .fd{font-size:1.3em}
+.frac-xl .fn,.frac-xl .fd{font-size:1.8em}
+
+/* ── LAYOUT ────────────────────────────────────────────────────── */
+.sec{max-width:920px;margin:0 auto;padding:52px 24px}
+.sec-hd{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.sec-num{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-family:'Lora',serif;font-size:18px;font-weight:700;flex-shrink:0}
+.sn-mint  {background:var(--mint);color:var(--dark)}
+.sn-sky   {background:var(--sky);color:var(--white)}
+.sn-rose  {background:var(--rose);color:var(--white)}
+.sn-amber {background:var(--amber);color:var(--white)}
+.sn-forest{background:var(--forest);color:var(--white)}
+.sec-title{font-family:'Lora',serif;font-size:clamp(20px,3.2vw,30px);font-weight:700;color:var(--dark)}
+.sec-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.divider{height:1.5px;background:var(--border);max-width:920px;margin:0 auto}
+
+/* ── CARDS ─────────────────────────────────────────────────────── */
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:22px 24px;margin-bottom:14px}
+.card-mint  {background:var(--mint-lt);border-color:rgba(82,183,136,.35)}
+.card-sky   {background:var(--sky-lt); border-color:rgba(67,97,238,.3)}
+.card-rose  {background:var(--rose-lt);border-color:rgba(193,18,31,.3)}
+.card-amber {background:var(--amber-lt);border-color:rgba(212,119,12,.3)}
+.def-box{background:var(--mint-lt);border-left:5px solid var(--mint);
+  border-radius:0 var(--r) var(--r) 0;padding:16px 20px;margin-bottom:18px}
+.def-box p{font-size:16px;font-weight:500;color:var(--dark);line-height:1.7}
+
+/* ── FRACTION BAR VISUAL ───────────────────────────────────────── */
+.fbar-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:20px 0}
+.fbar-set{display:flex;flex-direction:column;align-items:center;gap:8px}
+.fbar{display:flex;gap:2px;height:44px}
+.fbar-cell{border-radius:4px;height:100%}
+.fbar-filled{background:var(--mint)}
+.fbar-empty {background:var(--border)}
+.fbar-label{font-family:'Lora',serif;font-size:20px;font-weight:700;color:var(--mint)}
+.eq-sign{font-family:'Lora',serif;font-size:28px;font-weight:700;color:var(--green);
+  margin-top:24px}
+
+/* ── METHOD STEP ROWS ──────────────────────────────────────────── */
+.step-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+.step-letter{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-family:'Lora',serif;font-weight:700;font-size:17px;
+  flex-shrink:0;margin-top:2px}
+.sl-mul{background:var(--sky);color:var(--white)}
+.sl-div{background:var(--rose);color:var(--white)}
+.sl-c  {background:var(--amber);color:var(--white)}
+.step-body h4{font-size:15px;font-weight:600;color:var(--dark);margin-bottom:3px}
+.step-body p{font-size:13.5px;color:#3A4A40;line-height:1.65}
+.ex-box{background:var(--forest);border-radius:8px;padding:9px 14px;margin-top:8px;
+  font-size:13.5px;font-weight:500;color:var(--white);display:inline-block;line-height:1.8}
+
+/* ── MULTIPLICATION VISUAL ─────────────────────────────────────── */
+.mul-diagram{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0}
+.frac-box{background:var(--forest);border-radius:var(--r);padding:18px 20px;
+  display:flex;align-items:center;justify-content:center;min-width:80px;min-height:90px}
+.op-box{background:var(--sky);border-radius:var(--r);padding:14px 18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:72px;min-height:72px}
+.op-sym{font-family:'Lora',serif;font-size:26px;font-weight:700;color:var(--white);line-height:1}
+.arrow-sym{font-size:28px;color:var(--gold);font-weight:700}
+.result-box{background:var(--forest);border:2px solid var(--gold);border-radius:var(--r);
+  padding:18px 20px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  min-width:80px;min-height:90px;justify-content:center}
+.eq-badge{background:var(--gold);color:var(--dark);border-radius:50px;
+  padding:3px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+
+/* same for division */
+.div-box{background:var(--rose);border-radius:var(--r);padding:14px 18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:72px;min-height:72px}
+.frac-box-rose{background:#2A0A0A;border-radius:var(--r);padding:18px 20px;
+  display:flex;align-items:center;justify-content:center;min-width:80px;min-height:90px}
+.result-box-rose{background:#2A0A0A;border:2px solid var(--gold);border-radius:var(--r);
+  padding:18px 20px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  min-width:80px;min-height:90px;justify-content:center}
+
+/* ── SCALE FACTOR ANNOTATION ───────────────────────────────────── */
+.scale-annotation{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.scale-row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.scale-arrow{color:var(--mint);font-size:16px}
+
+/* ── PRACTICE GRID ─────────────────────────────────────────────── */
+.prob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.prob-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r-lg);
+  padding:16px;display:flex;flex-direction:column;gap:9px;transition:border-color .18s}
+.prob-card:hover{border-color:var(--mint)}
+.prob-type{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+  border-radius:50px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pt-mul{background:var(--sky-lt);color:var(--sky)}
+.pt-div{background:var(--rose-lt);color:var(--rose)}
+.prob-question{display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 0;font-size:18px;font-weight:700;color:var(--dark)}
+.prob-question .box-input{
+  width:38px;height:38px;border:2px dashed var(--border);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  font-weight:700;color:var(--muted);cursor:text;transition:all .15s;
+  background:var(--cream);
+}
+.prob-input-wrap{display:flex;align-items:center;justify-content:center}
+.prob-frac-input{display:inline-flex;flex-direction:column;align-items:center;
+  gap:2px;vertical-align:middle;margin:0 4px}
+.prob-frac-input input{
+  width:44px;height:34px;border:2px solid var(--border);border-radius:6px;
+  text-align:center;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;
+  color:var(--dark);background:var(--cream);outline:none;transition:border-color .15s;
+  -moz-appearance:textfield;
+}
+.prob-frac-input input::-webkit-inner-spin-button,
+.prob-frac-input input::-webkit-outer-spin-button{-webkit-appearance:none}
+.prob-frac-input input:focus{border-color:var(--mint)}
+.prob-frac-input .frac-bar{width:36px;height:2px;background:var(--dark);border-radius:1px}
+.prob-frac-input input.correct{border-color:#27A864;background:#E8F9EE;color:#27A864}
+.prob-frac-input input.wrong{border-color:var(--rose);background:var(--rose-lt);color:var(--rose)}
+.check-btn{background:var(--mint);color:var(--dark);border:none;border-radius:8px;
+  padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s;
+  font-family:'DM Sans',sans-serif}
+.check-btn:hover{background:var(--mint-mid)}
+.check-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+.prob-hint{font-size:11px;color:var(--muted);text-align:center;min-height:14px;font-style:italic}
+.prob-fb{font-size:12px;font-weight:600;text-align:center;min-height:16px}
+.fb-ok{color:#27A864}.fb-no{color:var(--rose)}
+
+/* ── SCORE PANEL ────────────────────────────────────────────────── */
+.score-panel{background:var(--forest);border-radius:var(--r-lg);padding:20px 26px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;margin-bottom:18px}
+.score-stat .num{font-family:'Lora',serif;font-size:34px;font-weight:700;color:var(--gold)}
+.score-stat .lbl{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;
+  letter-spacing:.5px;text-transform:uppercase}
+.reset-btn{background:var(--mint);color:var(--dark);border:none;border-radius:8px;
+  padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.reset-btn:hover{background:var(--mint-mid)}
+
+/* ── WORD PROBLEMS ──────────────────────────────────────────────── */
+.wp-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r-lg);
+  padding:20px 22px;margin-bottom:14px}
+.wp-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:50%;background:var(--mint);color:var(--dark);font-size:12px;
+  font-weight:700;flex-shrink:0;margin-right:8px}
+.wp-q{font-size:15px;color:var(--dark);line-height:1.75;margin-bottom:12px;display:flex;
+  align-items:flex-start;flex-wrap:wrap}
+.wp-choices{display:flex;gap:8px;flex-wrap:wrap}
+.wpc{padding:7px 16px;border-radius:8px;border:1.5px solid var(--border);
+  font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;
+  background:var(--white);font-family:'DM Sans',sans-serif;color:var(--dark)}
+.wpc:hover{border-color:var(--mint);color:var(--mint)}
+.wpc.correct{background:#E8F9EE;border-color:#27A864;color:#27A864}
+.wpc.wrong  {background:var(--rose-lt);border-color:var(--rose);color:var(--rose)}
+.wpc.selected{background:var(--mint-lt);border-color:var(--mint);color:var(--mint)}
+.wp-fb{font-size:13px;font-weight:500;margin-top:10px;min-height:18px;line-height:1.6}
+
+/* ── REFERENCE TABLE ────────────────────────────────────────────── */
+.ref-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.ref-table th{background:var(--forest);color:var(--gold);padding:10px 14px;
+  font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;text-align:left}
+.ref-table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.ref-table tr:nth-child(even) td{background:var(--mint-lt)}
+.ref-table tr:last-child td{border-bottom:none}
+.badge-mul{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;
+  font-weight:700;background:var(--sky-lt);color:var(--sky)}
+.badge-div{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;
+  font-weight:700;background:var(--rose-lt);color:var(--rose)}
+
+/* ── ANIMATIONS ─────────────────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+section.sec{opacity:0;animation:fadeUp .45s both}
+section:nth-child(1){animation-delay:.05s}
+section:nth-child(2){animation-delay:.10s}
+section:nth-child(3){animation-delay:.15s}
+section:nth-child(4){animation-delay:.20s}
+section:nth-child(5){animation-delay:.25s}
+section:nth-child(6){animation-delay:.30s}
+section:nth-child(7){animation-delay:.35s}
+
+@media(max-width:560px){.prob-grid{grid-template-columns:1fr}.nav-links{display:none}.mul-diagram,.fbar-wrap{justify-content:center}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">Mr. <em>Martínez</em> · Lesson 11.4</div>
+  <div class="nav-links">
+    <a class="nl" href="#sec-concept">Concept</a>
+    <a class="nl" href="#sec-mul">Multiply</a>
+    <a class="nl" href="#sec-div">Divide</a>
+    <a class="nl" href="#sec-examples">Examples</a>
+    <a class="nl" href="#sec-practice">Practice</a>
+    <a class="nl" href="#sec-word">Word Problems</a>
+    <a class="nl" href="#sec-ref">Reference</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-tag">Lesson 11.4 · Module 11</div>
+  <h1>Generate <em>Equivalent</em><br>Fractions</h1>
+  <p>Master both methods to scale fractions up and simplify them down — always keeping the same value.</p>
+  <div class="method-chips">
+    <span class="mc mc-mul">× Multiplication Method</span>
+    <span class="mc mc-div">÷ Division Method</span>
+    <span class="mc mc-both">20+ Practice Problems</span>
+  </div>
+</header>
+
+<!-- ══ SECTION 1: KEY CONCEPT ══ -->
+<section class="sec" id="sec-concept">
+  <div class="sec-hd">
+    <div class="sec-num sn-mint">1</div>
+    <div>
+      <div class="sec-title">What Are Equivalent Fractions?</div>
+      <div class="sec-sub">Different fractions that represent the exact same value</div>
+    </div>
+  </div>
+
+  <div class="def-box">
+    <p><strong>Equivalent fractions</strong> look different but represent the <strong>same part of a whole</strong>. You can generate them by multiplying <em>or</em> dividing both the numerator and denominator by the same number.</p>
+  </div>
+
+  <!-- Visual fraction bars: 1/2 = 2/4 = 4/8 -->
+  <div class="card">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:4px">Visual proof — all three bars are the same length filled:</p>
+    <div class="fbar-wrap" id="fbar-visual"></div>
+    <div style="background:var(--forest);border-radius:10px;padding:12px 16px;margin-top:10px">
+      <p style="color:var(--gold);font-size:14px;font-weight:600">
+        Key rule: multiply OR divide <strong style="color:var(--white)">both</strong> top and bottom by the
+        <strong style="color:var(--white)">same number</strong> → the fraction's value never changes!
+      </p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:4px">
+    <div class="card card-sky" style="padding:18px 20px">
+      <p style="font-size:13px;font-weight:700;color:var(--sky);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Scale UP (×)</p>
+      <p style="font-size:14px;line-height:1.7;color:var(--dark)">Multiply to get a bigger equivalent fraction. Use when you need a <em>specific denominator</em>.</p>
+    </div>
+    <div class="card card-rose" style="padding:18px 20px">
+      <p style="font-size:13px;font-weight:700;color:var(--rose);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Scale DOWN (÷)</p>
+      <p style="font-size:14px;line-height:1.7;color:var(--dark)">Divide to simplify. Find the <em>common factor</em> and divide both parts by it.</p>
+    </div>
+    <div class="card card-mint" style="padding:18px 20px">
+      <p style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">The Golden Rule</p>
+      <p style="font-size:14px;line-height:1.7;color:var(--dark)">Both methods preserve value. A fraction × <span id="half-frac-ref"></span> = same fraction. Always!</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SECTION 2: MULTIPLY METHOD ══ -->
+<section class="sec" id="sec-mul">
+  <div class="sec-hd">
+    <div class="sec-num sn-sky">2</div>
+    <div>
+      <div class="sec-title">Method 1 — Multiply to Scale Up</div>
+      <div class="sec-sub">Generate bigger equivalent fractions by multiplying top and bottom</div>
+    </div>
+  </div>
+
+  <!-- steps -->
+  <div class="card" style="padding:26px;margin-bottom:16px">
+    <div class="step-row">
+      <div class="step-letter sl-mul">A</div>
+      <div class="step-body">
+        <h4>Choose a scale factor</h4>
+        <p>Pick any whole number (×2, ×3, ×4...). This is the number you'll multiply <em>both</em> the numerator and denominator by.</p>
+      </div>
+    </div>
+    <div style="width:2px;height:16px;background:var(--border);margin:2px 0 2px 20px"></div>
+    <div class="step-row">
+      <div class="step-letter sl-mul">B</div>
+      <div class="step-body">
+        <h4>Multiply the numerator</h4>
+        <p>New numerator = old numerator × scale factor.</p>
+        <div class="ex-box">Example: <span id="mul-ex-num"></span> × 3 = <strong style="color:var(--gold)">6</strong></div>
+      </div>
+    </div>
+    <div style="width:2px;height:16px;background:var(--border);margin:2px 0 2px 20px"></div>
+    <div class="step-row">
+      <div class="step-letter sl-mul">C</div>
+      <div class="step-body">
+        <h4>Multiply the denominator by the same factor</h4>
+        <p>New denominator = old denominator × scale factor. Use the SAME number!</p>
+        <div class="ex-box">Example: <span id="mul-ex-den"></span> × 3 = <strong style="color:var(--gold)">15</strong>
+          &nbsp;→&nbsp; <strong style="color:var(--gold)"><span id="mul-ex-result"></span></strong> ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- live diagram -->
+  <div class="card" style="background:var(--forest);border-color:var(--green);padding:24px">
+    <p style="font-size:12px;font-weight:700;color:var(--mint-mid);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px">Diagram: <span id="mul-diag-label"></span></p>
+    <div class="mul-diagram" id="mul-diagram"></div>
+    <p style="font-size:12px;color:rgba(255,255,255,.45);margin-top:12px;font-style:italic">
+      Key: the scale factor is applied to <em>both</em> parts — the ratio stays the same.
+    </p>
+  </div>
+
+  <!-- more examples -->
+  <div style="margin-top:16px">
+    <p style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">More multiplication examples:</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px" id="mul-more-examples"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SECTION 3: DIVIDE METHOD ══ -->
+<section class="sec" id="sec-div">
+  <div class="sec-hd">
+    <div class="sec-num sn-rose">3</div>
+    <div>
+      <div class="sec-title">Method 2 — Divide to Simplify</div>
+      <div class="sec-sub">Find simpler equivalent fractions by dividing by a common factor</div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:26px;margin-bottom:16px">
+    <div class="step-row">
+      <div class="step-letter sl-div">A</div>
+      <div class="step-body">
+        <h4>Find the common factor</h4>
+        <p>A common factor is a number that divides <em>evenly</em> into both the numerator and denominator. The largest one is the GCF (Greatest Common Factor).</p>
+        <div class="ex-box" style="background:#2A0A0A">Factors of 6: 1, 2, 3, 6 &nbsp;|&nbsp; Factors of 8: 1, 2, 4, 8 &nbsp;→&nbsp; <strong style="color:var(--gold)">Common factor = 2</strong></div>
+      </div>
+    </div>
+    <div style="width:2px;height:16px;background:var(--border);margin:2px 0 2px 20px"></div>
+    <div class="step-row">
+      <div class="step-letter sl-div">B</div>
+      <div class="step-body">
+        <h4>Divide the numerator</h4>
+        <p>New numerator = old numerator ÷ common factor.</p>
+        <div class="ex-box" style="background:#2A0A0A">Example: <span id="div-ex-num"></span> ÷ 2 = <strong style="color:var(--gold)">3</strong></div>
+      </div>
+    </div>
+    <div style="width:2px;height:16px;background:var(--border);margin:2px 0 2px 20px"></div>
+    <div class="step-row">
+      <div class="step-letter sl-div">C</div>
+      <div class="step-body">
+        <h4>Divide the denominator by the same factor</h4>
+        <div class="ex-box" style="background:#2A0A0A">Example: <span id="div-ex-den"></span> ÷ 2 = <strong style="color:var(--gold)">4</strong>
+          &nbsp;→&nbsp; <strong style="color:var(--gold)"><span id="div-ex-result"></span></strong> ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- division diagram -->
+  <div class="card" style="background:#1A0A0A;border-color:#4A2020;padding:24px">
+    <p style="font-size:12px;font-weight:700;color:#FF9A9A;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px">Diagram: <span id="div-diag-label"></span></p>
+    <div class="mul-diagram" id="div-diagram"></div>
+    <p style="font-size:12px;color:rgba(255,255,255,.38);margin-top:12px;font-style:italic">
+      Simplifying does NOT change the value — just the way it looks!
+    </p>
+  </div>
+
+  <div style="margin-top:16px">
+    <p style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">More division examples:</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px" id="div-more-examples"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SECTION 4: WORKED EXAMPLES ══ -->
+<section class="sec" id="sec-examples">
+  <div class="sec-hd">
+    <div class="sec-num sn-amber">4</div>
+    <div>
+      <div class="sec-title">Worked Examples</div>
+      <div class="sec-sub">Both methods solved step by step</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px" id="worked-container"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SECTION 5: PRACTICE ══ -->
+<section class="sec" id="sec-practice">
+  <div class="sec-hd">
+    <div class="sec-num sn-mint">5</div>
+    <div>
+      <div class="sec-title">Practice Problems</div>
+      <div class="sec-sub">Fill in the missing numbers — type your answer and press Check!</div>
+    </div>
+  </div>
+  <div class="score-panel">
+    <div class="score-stat"><div class="num" id="sc-correct">0</div><div class="lbl">Correct</div></div>
+    <div class="score-stat"><div class="num" id="sc-total">0</div><div class="lbl">Attempted</div></div>
+    <div class="score-stat"><div class="num" id="sc-pct">—</div><div class="lbl">Accuracy</div></div>
+    <button class="reset-btn" onclick="resetAll()">Reset All</button>
+  </div>
+  <div class="prob-grid" id="prob-grid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SECTION 6: WORD PROBLEMS ══ -->
+<section class="sec" id="sec-word">
+  <div class="sec-hd">
+    <div class="sec-num sn-rose">6</div>
+    <div>
+      <div class="sec-title">Word Problems</div>
+      <div class="sec-sub">Apply equivalent fractions to real-world situations</div>
+    </div>
+  </div>
+  <div id="word-container"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SECTION 7: REFERENCE TABLE ══ -->
+<section class="sec" id="sec-ref">
+  <div class="sec-hd">
+    <div class="sec-num sn-forest">7</div>
+    <div>
+      <div class="sec-title">Quick Reference — Equivalent Families</div>
+      <div class="sec-sub">Common equivalent fraction families to memorize</div>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="ref-table" id="ref-table">
+      <thead><tr>
+        <th>Fraction</th>
+        <th>× 2</th>
+        <th>× 3</th>
+        <th>× 4</th>
+        <th>÷ (simplified)</th>
+      </tr></thead>
+      <tbody id="ref-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer style="background:var(--forest);padding:26px;text-align:center">
+  <p style="color:rgba(255,255,255,.38);font-size:13px">Lesson 11.4 — Generate Equivalent Fractions &nbsp;·&nbsp; <strong style="color:rgba(255,255,255,.65)">Mr. Martínez</strong> &nbsp;·&nbsp; 3rd Grade Mathematics</p>
+</footer>
+
+<script>
+// ── CSS FRACTION HELPERS ──────────────────────────────────────────
+function f(n, d, cls='frac-md', col='') {
+  const sty = col ? `style="color:${col}"` : '';
+  return `<span class="frac ${cls}" ${sty}>
+    <span class="fn">${n}</span>
+    <span class="fd">${d}</span>
+  </span>`;
+}
+function fLg(n,d,col='') { return f(n,d,'frac-lg',col); }
+function fXl(n,d,col='') { return f(n,d,'frac-xl',col); }
+function fSm(n,d,col='') { return f(n,d,'frac-sm',col); }
+
+// ── GCD ──────────────────────────────────────────────────────────
+function gcd(a,b){ return b===0?a:gcd(b,a%b); }
+
+// ── BUILD FRACTION BAR ───────────────────────────────────────────
+function buildFbar(n, d, colorFilled, label) {
+  const cellW = Math.max(24, Math.floor(260/d));
+  let cells = '';
+  for(let i=0;i<d;i++){
+    cells += `<div class="fbar-cell ${i<n?'fbar-filled':'fbar-empty'}"
+      style="width:${cellW}px;${i<n?`background:${colorFilled}`:''}"></div>`;
+  }
+  return `<div class="fbar-set">
+    <div class="fbar">${cells}</div>
+    <div class="fbar-label">${label}</div>
+  </div>`;
+}
+
+// ── SECTION 1: BUILD VISUAL ──────────────────────────────────────
+function buildFbarVisual(){
+  const sets = [
+    {n:1,d:2,col:'#52B788',label:'1/2'},
+    {n:2,d:4,col:'#4361EE',label:'2/4'},
+    {n:4,d:8,col:'#D4770C',label:'4/8'},
+  ];
+  const eqs = ['=','='];
+  let html = '';
+  sets.forEach((s,i)=>{
+    html += buildFbar(s.n, s.d, s.col, s.label);
+    if(i<2) html += `<div class="eq-sign">=</div>`;
+  });
+  document.getElementById('fbar-visual').innerHTML = html;
+  document.getElementById('half-frac-ref').innerHTML = f(2,2);
+}
+
+// ── SECTION 2: MULTIPLY ──────────────────────────────────────────
+function buildMulSection(){
+  // Steps inline fractions
+  document.getElementById('mul-ex-num').innerHTML = f(2,5);
+  document.getElementById('mul-ex-den').innerHTML = f(2,5);
+  document.getElementById('mul-ex-result').innerHTML = f(6,15);
+
+  // Diagram: 1/3 × 3 = 3/9
+  document.getElementById('mul-diag-label').textContent = '1/3 × 3 = 3/9';
+  document.getElementById('mul-diagram').innerHTML = `
+    <div class="frac-box">${fXl(1,3,'#80C8FF')}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+      <span style="color:rgba(255,255,255,.4);font-size:11px">scale factor</span>
+      <div class="op-box"><span class="op-sym">×</span><span style="color:var(--gold);font-size:20px;font-weight:700">3</span></div>
+    </div>
+    <span class="arrow-sym">→</span>
+    <div class="result-box">
+      ${fXl(3,9,'#F9C74F')}
+      <span class="eq-badge">Equivalent!</span>
+    </div>
+    <div style="margin-left:8px;padding:12px;background:rgba(255,255,255,.05);border-radius:10px;font-size:13px;color:rgba(255,255,255,.7);line-height:1.9">
+      Numerator: 1×3 = <strong style="color:var(--gold)">3</strong><br>
+      Denominator: 3×3 = <strong style="color:var(--gold)">9</strong>
+    </div>
+  `;
+
+  // More examples
+  const mulEx = [
+    {n:1,d:4,f:3,rn:3,rd:12},
+    {n:2,d:5,f:4,rn:8,rd:20},
+    {n:3,d:7,f:2,rn:6,rd:14},
+    {n:1,d:2,f:5,rn:5,rd:10},
+    {n:2,d:3,f:4,rn:8,rd:12},
+    {n:3,d:5,f:3,rn:9,rd:15},
+  ];
+  const container = document.getElementById('mul-more-examples');
+  container.innerHTML = mulEx.map(e=>`
+    <div style="background:var(--sky-lt);border:1.5px solid rgba(67,97,238,.2);border-radius:var(--r);
+      padding:12px 14px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--dark)">
+      ${f(e.n,e.d,'frac-md','var(--sky)')}
+      <span style="color:var(--muted)">× ${e.f} =</span>
+      ${f(e.rn,e.rd,'frac-md','var(--sky)')}
+    </div>
+  `).join('');
+}
+
+// ── SECTION 3: DIVIDE ────────────────────────────────────────────
+function buildDivSection(){
+  document.getElementById('div-ex-num').innerHTML = f(6,8);
+  document.getElementById('div-ex-den').innerHTML = f(6,8);
+  document.getElementById('div-ex-result').innerHTML = f(3,4);
+
+  document.getElementById('div-diag-label').textContent = '6/8 ÷ 2 = 3/4';
+  document.getElementById('div-diagram').innerHTML = `
+    <div class="frac-box-rose">${fXl(6,8,'#FF9A9A')}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+      <span style="color:rgba(255,255,255,.3);font-size:11px">common factor</span>
+      <div class="div-box"><span class="op-sym">÷</span><span style="color:var(--gold);font-size:20px;font-weight:700">2</span></div>
+    </div>
+    <span class="arrow-sym">→</span>
+    <div class="result-box-rose">
+      ${fXl(3,4,'#F9C74F')}
+      <span class="eq-badge">Simplified!</span>
+    </div>
+    <div style="margin-left:8px;padding:12px;background:rgba(255,255,255,.04);border-radius:10px;font-size:13px;color:rgba(255,255,255,.6);line-height:1.9">
+      Numerator: 6÷2 = <strong style="color:var(--gold)">3</strong><br>
+      Denominator: 8÷2 = <strong style="color:var(--gold)">4</strong>
+    </div>
+  `;
+
+  const divEx = [
+    {n:4,d:8,f:4,rn:1,rd:2},
+    {n:6,d:9,f:3,rn:2,rd:3},
+    {n:8,d:12,f:4,rn:2,rd:3},
+    {n:10,d:15,f:5,rn:2,rd:3},
+    {n:9,d:12,f:3,rn:3,rd:4},
+    {n:6,d:10,f:2,rn:3,rd:5},
+  ];
+  const container = document.getElementById('div-more-examples');
+  container.innerHTML = divEx.map(e=>`
+    <div style="background:var(--rose-lt);border:1.5px solid rgba(193,18,31,.2);border-radius:var(--r);
+      padding:12px 14px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--dark)">
+      ${f(e.n,e.d,'frac-md','var(--rose)')}
+      <span style="color:var(--muted)">÷ ${e.f} =</span>
+      ${f(e.rn,e.rd,'frac-md','var(--rose)')}
+    </div>
+  `).join('');
+}
+
+// ── SECTION 4: WORKED EXAMPLES ───────────────────────────────────
+const WORKED = [
+  { type:'mul', label:'MULTIPLY', color:'var(--sky)', lt:'var(--sky-lt)',
+    q:'Find a fraction equivalent to', n:2, d:5, sf:3,
+    rn:6, rd:15,
+    steps:['Multiply top: 2 × 3 = 6','Multiply bottom: 5 × 3 = 15'] },
+  { type:'mul', label:'MULTIPLY', color:'var(--sky)', lt:'var(--sky-lt)',
+    q:'Find a fraction equivalent to', n:3, d:7, sf:4,
+    rn:12, rd:28,
+    steps:['Multiply top: 3 × 4 = 12','Multiply bottom: 7 × 4 = 28'] },
+  { type:'div', label:'DIVIDE', color:'var(--rose)', lt:'var(--rose-lt)',
+    q:'Simplify', n:9, d:12, sf:3,
+    rn:3, rd:4,
+    steps:['Common factor of 9 and 12 = 3','Divide top: 9 ÷ 3 = 3','Divide bottom: 12 ÷ 3 = 4'] },
+  { type:'div', label:'DIVIDE', color:'var(--rose)', lt:'var(--rose-lt)',
+    q:'Simplify', n:10, d:15, sf:5,
+    rn:2, rd:3,
+    steps:['Common factor of 10 and 15 = 5','Divide top: 10 ÷ 5 = 2','Divide bottom: 15 ÷ 5 = 3'] },
+];
+
+function buildWorked(){
+  const cont = document.getElementById('worked-container');
+  cont.innerHTML = WORKED.map(w=>{
+    const op = w.type==='mul' ? `× ${w.sf}` : `÷ ${w.sf}`;
+    const stepsHtml = w.steps.map((s,i)=>`
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px">
+        <span style="width:20px;height:20px;border-radius:50%;background:${w.color};color:var(--white);
+          font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">${i+1}</span>
+        <span style="font-size:12.5px;color:var(--dark)">${s}</span>
+      </div>
+    `).join('');
+    return `
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="background:${w.color};padding:10px 14px;display:flex;align-items:center;gap:8px">
+          <span style="background:rgba(0,0,0,.2);color:var(--white);border-radius:50px;
+            padding:2px 10px;font-size:10px;font-weight:700;letter-spacing:.5px">${w.label}</span>
+          <span style="font-size:13px;font-weight:600;color:var(--white)">${w.q} ${f(w.n,w.d,'frac-sm','white')}</span>
+        </div>
+        <div style="padding:14px">
+          ${stepsHtml}
+          <div style="background:var(--forest);border-radius:8px;padding:10px 14px;
+            text-align:center;margin-top:8px;font-size:15px;font-weight:700;color:var(--gold)">
+            ${f(w.n,w.d,'frac-md','var(--mint-mid)')} ${w.type==='mul'?'×':'÷'} ${w.sf} = ${f(w.rn,w.rd,'frac-md','var(--gold)')} ✓
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── SECTION 5: PRACTICE PROBLEMS ─────────────────────────────────
+// Each problem: fill in the ? values
+// type: 'mul-n' = find new numerator, 'mul-d' = find new denom, 'div-n', 'div-d', 'both' = find both
+const PROBLEMS = [
+  // --- MULTIPLY: find missing numerator ---
+  { type:'mul', orig:[1,3], sf:3, ans_n:3, ans_d:9,   show_d:true,  show_n:false, hint:'1 × 3 = ?' },
+  { type:'mul', orig:[2,4], sf:3, ans_n:6, ans_d:12,  show_d:true,  show_n:false, hint:'2 × 3 = ?' },
+  { type:'mul', orig:[3,5], sf:4, ans_n:12,ans_d:20,  show_d:false, show_n:false, hint:'Multiply both by 4' },
+  { type:'mul', orig:[1,2], sf:6, ans_n:6, ans_d:12,  show_d:false, show_n:false, hint:'Multiply both by 6' },
+  { type:'mul', orig:[5,6], sf:2, ans_n:10,ans_d:12,  show_d:true,  show_n:false, hint:'5 × 2 = ?' },
+  { type:'mul', orig:[2,7], sf:3, ans_n:6, ans_d:21,  show_d:false, show_n:false, hint:'Multiply both by 3' },
+  { type:'mul', orig:[3,4], sf:5, ans_n:15,ans_d:20,  show_d:true,  show_n:false, hint:'3 × 5 = ?' },
+  { type:'mul', orig:[1,6], sf:4, ans_n:4, ans_d:24,  show_d:false, show_n:false, hint:'Multiply both by 4' },
+  // --- DIVIDE: find simplified fraction ---
+  { type:'div', orig:[4,8],  sf:4, ans_n:1, ans_d:2,  show_d:false, show_n:false, hint:'Common factor = 4' },
+  { type:'div', orig:[6,9],  sf:3, ans_n:2, ans_d:3,  show_d:false, show_n:false, hint:'Common factor = 3' },
+  { type:'div', orig:[8,12], sf:4, ans_n:2, ans_d:3,  show_d:false, show_n:false, hint:'Common factor = 4' },
+  { type:'div', orig:[10,15],sf:5, ans_n:2, ans_d:3,  show_d:false, show_n:false, hint:'Common factor = 5' },
+  { type:'div', orig:[9,12], sf:3, ans_n:3, ans_d:4,  show_d:false, show_n:false, hint:'Common factor = 3' },
+  { type:'div', orig:[6,10], sf:2, ans_n:3, ans_d:5,  show_d:false, show_n:false, hint:'Common factor = 2' },
+  { type:'div', orig:[12,16],sf:4, ans_n:3, ans_d:4,  show_d:false, show_n:false, hint:'Common factor = 4' },
+  { type:'div', orig:[8,10], sf:2, ans_n:4, ans_d:5,  show_d:false, show_n:false, hint:'Common factor = 2' },
+  // --- MIXED: find both missing values ---
+  { type:'mul', orig:[2,3], sf:5, ans_n:10,ans_d:15, show_d:false, show_n:false, hint:'Both × 5' },
+  { type:'div', orig:[15,20],sf:5,ans_n:3, ans_d:4,  show_d:false, show_n:false, hint:'÷ 5' },
+  { type:'mul', orig:[4,5], sf:3, ans_n:12,ans_d:15, show_d:false, show_n:false, hint:'Both × 3' },
+  { type:'div', orig:[6,8],  sf:2, ans_n:3, ans_d:4,  show_d:false, show_n:false, hint:'÷ 2' },
+];
+
+let probState = {};
+let correct = 0, attempted = 0;
+
+function buildProblems(){
+  const grid = document.getElementById('prob-grid');
+  grid.innerHTML = '';
+  PROBLEMS.forEach((p, i) => {
+    probState[i] = { checked:false, correct:false };
+    const isMul = p.type === 'mul';
+    const card = document.createElement('div');
+    card.className = 'prob-card';
+    card.id = `pc-${i}`;
+
+    // Show: orig frac = ?/? with some given
+    const eq_n = `<input type="number" id="in-n-${i}" min="1" max="999" placeholder="?" style="width:44px;height:34px;border:2px solid var(--border);border-radius:6px;text-align:center;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;color:var(--dark);background:var(--cream);outline:none;-moz-appearance:textfield" oninput="this.value=this.value.replace(/[^0-9]/g,'')">`;
+    const eq_d = `<input type="number" id="in-d-${i}" min="1" max="999" placeholder="?" style="width:44px;height:34px;border:2px solid var(--border);border-radius:6px;text-align:center;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;color:var(--dark);background:var(--cream);outline:none;-moz-appearance:textfield" oninput="this.value=this.value.replace(/[^0-9]/g,'')">`;
+
+    // result fraction display
+    const res_num = p.show_d ? eq_n : eq_n;
+    const res_den = p.show_d ? `<span class="fn" style="font-size:1.1em;font-weight:700">${p.ans_d}</span>` : eq_d;
+    // If show_d: denominator is given, find numerator only — lock denominator
+    const lockD  = p.show_d;
+
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="prob-type ${isMul?'pt-mul':'pt-div'}">${isMul?'× Multiply':'÷ Divide'}</span>
+        <span style="font-size:10px;color:var(--muted)">Problem ${i+1}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 0">
+        <span style="font-size:1.1em;font-weight:700">${f(p.orig[0],p.orig[1],'frac-lg')}</span>
+        <span style="color:var(--muted);font-size:17px;font-weight:600">=</span>
+        <span class="frac frac-lg" style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:middle">
+          <span style="border-bottom:2px solid var(--dark);padding-bottom:2px;display:flex;align-items:center">${eq_n}</span>
+          <span style="display:flex;align-items:center">${lockD ? `<span style="font-size:1.1em;font-weight:700;color:var(--sky)">${p.ans_d}</span>` : eq_d}</span>
+        </span>
+      </div>
+      <div class="prob-hint" id="ph-${i}">${isMul?'Scale factor: ×'+p.sf : 'Common factor: '+p.sf}</div>
+      <div class="prob-fb" id="pf-${i}"></div>
+      <button class="check-btn" id="chk-${i}" onclick="checkProb(${i})">Check</button>
+    `;
+
+    if(lockD){
+      // hide denominator input but still need reference
+      probState[i].lockD = true;
+    }
+    grid.appendChild(card);
+  });
+}
+
+function checkProb(id){
+  if(probState[id].checked) return;
+  const p = PROBLEMS[id];
+  const inN = document.getElementById(`in-n-${id}`);
+  const inD = document.getElementById(`in-d-${id}`);
+  const fb  = document.getElementById(`pf-${id}`);
+  const hint= document.getElementById(`ph-${id}`);
+  const btn = document.getElementById(`chk-${id}`);
+
+  const userN = parseInt(inN.value);
+  const userD = p.show_d ? p.ans_d : parseInt(inD?.value);
+
+  if(isNaN(userN) || (!p.show_d && isNaN(userD))){
+    fb.textContent = 'Fill in all blanks first!';
+    return;
+  }
+
+  probState[id].checked = true;
+  const ok = userN === p.ans_n && userD === p.ans_d;
+  probState[id].correct = ok;
+  attempted++;
+  if(ok) correct++;
+  updateScore();
+  btn.disabled = true;
+
+  if(ok){
+    inN.className = 'correct'; inN.style.borderColor='#27A864';inN.style.background='#E8F9EE';inN.style.color='#27A864';
+    if(inD){ inD.className='correct';inD.style.borderColor='#27A864';inD.style.background='#E8F9EE';inD.style.color='#27A864'; }
+    fb.textContent = '✓ Correct!'; fb.className='prob-fb fb-ok';
+  } else {
+    inN.style.borderColor='var(--rose)';inN.style.background='var(--rose-lt)';inN.style.color='var(--rose)';
+    if(inD){ inD.style.borderColor='var(--rose)';inD.style.background='var(--rose-lt)';inD.style.color='var(--rose)'; }
+    fb.innerHTML = `✗ Answer: ${p.ans_n}/${p.ans_d}`;
+    fb.className = 'prob-fb fb-no';
+  }
+  hint.textContent = p.hint;
+}
+
+function updateScore(){
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-total').textContent   = attempted;
+  document.getElementById('sc-pct').textContent     = attempted > 0 ? Math.round(correct/attempted*100)+'%' : '—';
+}
+
+function resetAll(){
+  correct=0;attempted=0;updateScore();
+  buildProblems();buildWordProblems();
+}
+
+// ── SECTION 6: WORD PROBLEMS ─────────────────────────────────────
+const WORD_PROBLEMS = [
+  {
+    q:`Maya needs ${f(3,4)} cup of sugar for her recipe, but only has a ${f(1,8)}-cup measuring scoop. How many scoops does she need? Find a fraction equivalent to ${f(3,4)} with denominator 8.`,
+    choices:[`${f(3,4)} = ${f(6,8)}`, `${f(3,4)} = ${f(5,8)}`, `${f(3,4)} = ${f(7,8)}`, `${f(3,4)} = ${f(4,8)}`],
+    correct:0,
+    explain:`${f(3,4)} × ${f(2,2)} = ${f(6,8)}. She needs 6 scoops.`
+  },
+  {
+    q:`A ribbon is ${f(6,8)} of a meter long. Write this as a simpler equivalent fraction.`,
+    choices:[`${f(3,4)}`, `${f(2,3)}`, `${f(1,2)}`, `${f(4,6)}`],
+    correct:0,
+    explain:`${f(6,8)} ÷ 2 = ${f(3,4)}. Both 6 and 8 share common factor 2.`
+  },
+  {
+    q:`Marco ate ${f(2,6)} of a pizza. His sister Ava ate ${f(1,3)} of the same pizza. Did they eat the same amount?`,
+    choices:['Yes — they are equivalent','No — Marco ate more','No — Ava ate more','Cannot tell'],
+    correct:0,
+    explain:`${f(2,6)} ÷ 2 = ${f(1,3)}. They are equivalent fractions — same amount!`
+  },
+  {
+    q:`A class has ${f(8,12)} of students who finished their homework. Write this in simplest form.`,
+    choices:[`${f(2,3)}`, `${f(4,6)}`, `${f(3,4)}`, `${f(1,2)}`],
+    correct:0,
+    explain:`GCF of 8 and 12 = 4. ${f(8,12)} ÷ 4 = ${f(2,3)}.`
+  },
+  {
+    q:`Carlos ran ${f(3,5)} of a mile. Find TWO equivalent fractions — one with denominator 10 and one with denominator 15.`,
+    choices:[`${f(6,10)} and ${f(9,15)}`, `${f(5,10)} and ${f(8,15)}`, `${f(6,10)} and ${f(8,15)}`, `${f(4,10)} and ${f(9,15)}`],
+    correct:0,
+    explain:`${f(3,5)} × 2 = ${f(6,10)}. ${f(3,5)} × 3 = ${f(9,15)}.`
+  },
+  {
+    q:`A store has ${f(12,20)} of its shelves stocked. Write this fraction in simplest form.`,
+    choices:[`${f(3,5)}`, `${f(2,4)}`, `${f(6,10)}`, `${f(4,7)}`],
+    correct:0,
+    explain:`GCF of 12 and 20 = 4. ${f(12,20)} ÷ 4 = ${f(3,5)}.`
+  },
+];
+
+function buildWordProblems(){
+  const cont = document.getElementById('word-container');
+  cont.innerHTML = '';
+  WORD_PROBLEMS.forEach((wp, i) => {
+    const div = document.createElement('div');
+    div.className = 'wp-card';
+    const choicesHtml = wp.choices.map((ch,j)=>
+      `<button class="wpc" id="wpc-${i}-${j}" onclick="pickWP(${i},${j})">${ch}</button>`
+    ).join('');
+    div.innerHTML = `
+      <div class="wp-q">
+        <span class="wp-num">${i+1}</span>
+        <span>${wp.q}</span>
+      </div>
+      <div class="wp-choices">${choicesHtml}</div>
+      <div class="wp-fb" id="wpfb-${i}"></div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function pickWP(id, chosen){
+  const wp = WORD_PROBLEMS[id];
+  if(document.getElementById(`wpc-${id}-${wp.correct}`).classList.contains('correct')) return;
+  wp.choices.forEach((_,j)=>{
+    const el=document.getElementById(`wpc-${id}-${j}`);
+    if(j===wp.correct)      el.className='wpc correct';
+    else if(j===chosen)     el.className='wpc wrong';
+    else                    el.className='wpc';
+  });
+  const fb = document.getElementById(`wpfb-${id}`);
+  fb.innerHTML = chosen===wp.correct
+    ? `<span style="color:#27A864;font-weight:600">✓ Correct! </span><span style="color:var(--muted)">${wp.explain}</span>`
+    : `<span style="color:var(--rose);font-weight:600">✗ Not quite. </span><span style="color:var(--muted)">${wp.explain}</span>`;
+}
+
+// ── SECTION 7: REFERENCE TABLE ───────────────────────────────────
+const REF_FRACS = [
+  [1,2],[1,3],[1,4],[2,3],[3,4],[2,5],[3,5],[4,5],[3,8],[5,8],
+];
+
+function buildRefTable(){
+  const tbody = document.getElementById('ref-tbody');
+  REF_FRACS.forEach(([n,d])=>{
+    const g = gcd(n,d);
+    const simN = n/g, simD = d/g;
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td style="font-size:18px;font-weight:700">${f(n,d,'frac-md')}</td>
+      <td>${f(n*2,d*2,'frac-md','var(--sky)')}</td>
+      <td>${f(n*3,d*3,'frac-md','var(--sky)')}</td>
+      <td>${f(n*4,d*4,'frac-md','var(--sky)')}</td>
+      <td>${g>1
+        ? `${f(simN,simD,'frac-md','var(--rose)')} <span class="badge-div">÷${g}</span>`
+        : `<span style="color:var(--muted);font-size:12px">Already simplified</span>`
+      }</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// ── NAV HIGHLIGHT ────────────────────────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('.nl');
+new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href')==='#'+e.target.id));
+    }
+  });
+}, {threshold:.35}).observe && sections.forEach(s =>
+  new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting)
+        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href')==='#'+e.target.id));
+    });
+  }, {threshold:.35}).observe(s)
+);
+
+// ── INIT ─────────────────────────────────────────────────────────
+buildFbarVisual();
+buildMulSection();
+buildDivSection();
+buildWorked();
+buildProblems();
+buildWordProblems();
+buildRefTable();
+</script>
+</body>
+</html>
